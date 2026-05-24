@@ -445,10 +445,10 @@ class TCFE(GeneralRecommender):
 
         # === Diffusion-Behavior Optimizer ===
         self.image_denoiser = DiffusionDenoisingModule(
-            embedding_dim=self.embedding_dim, steps=self.diffusion_denoise_steps
+            embedding_dim=self.embedding_dim, steps=self.diffusion_denoise_steps, dropout=self.dropout
         )
         self.text_denoiser = DiffusionDenoisingModule(
-            embedding_dim=self.embedding_dim, steps=self.diffusion_denoise_steps
+            embedding_dim=self.embedding_dim, steps=self.diffusion_denoise_steps, dropout=self.dropout
         )
 
         # === Temperature-guided Dimension-wise Attention ===
