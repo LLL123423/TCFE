@@ -1,0 +1,44 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.egg-info/
+dist/
+build/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Logs
+*.log
+log/
+
+# Model weights (too large for git)
+*.pth
+*.pt
+
+# Data files
+*.npy
+*.inter
+*.json
+
+# Dataset directories (keep only structure/config)
+data/*
+!data/README.md
+
+# Excel / data files
+*.xlsx
+*.xls
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Local config
+*.local
