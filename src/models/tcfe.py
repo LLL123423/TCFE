@@ -26,8 +26,12 @@ class TDA(nn.Module):
         self.fusion_gate = nn.Parameter(torch.zeros(1))
 
         base_temp = embedding_dim ** 0.5
-        self.temp_min = torch.log(torch.tensor(base_temp * temp_min_ratio))
-        self.temp_max = torch.log(torch.tensor(base_temp * temp_max_ratio))
+        self.register_buffer(
+            "temp_min", torch.log(torch.tensor(base_temp * temp_min_ratio))
+        )
+        self.register_buffer(
+            "temp_max", torch.log(torch.tensor(base_temp * temp_max_ratio))
+        )
 
         self.image_temp = nn.Parameter(torch.log(torch.tensor(embedding_dim ** 0.5)))
         self.text_temp = nn.Parameter(torch.log(torch.tensor(embedding_dim ** 0.5)))
@@ -76,6 +80,7 @@ class SDNet(nn.Module):
     def __init__(self, in_dims, out_dims, emb_size, dropout=0.5):
         super(SDNet, self).__init__()
         self.time_emb_dim = emb_size
+        self.emb_layer = nn.Linear(emb_size, emb_size)
 
         in_dims_temp = [in_dims[0] + emb_size] + in_dims[1:]
         self.in_layers = nn.ModuleList([
@@ -97,6 +102,9 @@ class SDNet(nn.Module):
         for layer in self.out_layers:
             nn.init.normal_(layer.weight, 0.0, np.sqrt(2.0 / (layer.in_features + layer.out_features)))
             nn.init.normal_(layer.bias, 0.0, 0.001)
+        
+        nn.init.normal_(self.emb_layer.weight, 0.0, np.sqrt(2.0 / (self.emb_layer.in_features + self.emb_layer.out_features)))
+        nn.init.normal_(self.emb_layer.bias, 0.0, 0.001)
     
     def forward(self, x, timesteps):
         time_emb = timestep_embedding(timesteps, self.time_emb_dim).to(x.device)
@@ -423,6 +431,13 @@ class TCFE(GeneralRecommender):
         if self.t_feat is not None:
             self.text_trs = nn.Linear(self.t_feat.shape[1], self.embedding_dim)
 
+        self.softmax = nn.Softmax(dim=-1)
+        self.query_common = nn.Sequential(
+            nn.Linear(self.embedding_dim, self.embedding_dim),
+            nn.Tanh(),
+            nn.Linear(self.embedding_dim, 1, bias=False)
+        )
+
         self.gate_v = nn.Sequential(
             nn.Linear(self.embedding_dim, self.embedding_dim),
             nn.Sigmoid()
@@ -445,10 +460,10 @@ class TCFE(GeneralRecommender):
 
         # === Diffusion-Behavior Optimizer ===
         self.image_denoiser = DiffusionDenoisingModule(
-            embedding_dim=self.embedding_dim, steps=self.diffusion_denoise_steps, dropout=self.dropout
+            embedding_dim=self.embedding_dim, steps=self.diffusion_denoise_steps
         )
         self.text_denoiser = DiffusionDenoisingModule(
-            embedding_dim=self.embedding_dim, steps=self.diffusion_denoise_steps, dropout=self.dropout
+            embedding_dim=self.embedding_dim, steps=self.diffusion_denoise_steps
         )
 
         # === Temperature-guided Dimension-wise Attention ===
