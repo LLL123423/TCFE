@@ -96,6 +96,7 @@ python main.py --model TMFE --dataset health
 
 Model settings are defined in `src/configs/model/TMFE.yaml`; dataset settings are defined in `src/configs/dataset/`.
 
+
 ## Acknowledgements
 
-Our implementation builds upon [MMRec](https://github.com/enoche/MMRec) and [MGCN](https://github.com/enoche/MGCN). We thank the authors for making their code publicly available.
+Our implementation builds upon [MMRec](https://github.com/enoche/MMRec). We thank the authors for making their code publicly available.
