@@ -68,6 +68,20 @@ pip install -r requirements.txt
 
 The current implementation uses CUDA for graph operations and requires a CUDA-enabled PyTorch installation and an NVIDIA GPU.
 
+## Data Preparation
+
+Download the processed Baby, Clothing, and Health datasets from [Google Drive](https://drive.google.com/file/d/10qCCOAihSDPCA5KwGqs9aHqkguGhtUaZ/view).
+
+Extract `TMFE-datasets.7z` and place the datasets under the `data/` directory:
+
+```text
+TMFE/
+├── data/
+│   ├── baby/
+│   ├── clothing/
+│   └── health/
+└── src/
+
 ## Training
 
 Run the following commands from the `src` directory:
